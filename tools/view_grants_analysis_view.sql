@@ -1,7 +1,10 @@
 /* Flattened, tabular export of grants for analysis */
-CREATE OR REPLACE VIEW public.view_grants_analysis_view
+DROP MATERIALIZED VIEW IF EXISTS public.view_grants_analysis_view;
+
+CREATE MATERIALIZED VIEW public.view_grants_analysis_view
 AS SELECT
 -- grant data
+g.id AS "_db_grant_id",
 g.data->>'id' AS "id",
 g.data->>'title' AS "title",
 g.data->>'description' AS "description",
@@ -98,4 +101,7 @@ LEFT JOIN (SELECT
     org_id,
     name,
     unnest(array_append(non_primary_org_ids, org_id)) AS all_ids
-FROM db_funder) AS f ON g.data->'fundingOrganization'->0->>'id' = f.all_ids;
+FROM db_funder) AS f ON g.data->'fundingOrganization'->0->>'id' = f.all_ids
+WITH DATA;
+
+CREATE UNIQUE INDEX view_grants_analysis_view_id_idx ON public.view_grants_analysis_view ("_db_grant_id");
