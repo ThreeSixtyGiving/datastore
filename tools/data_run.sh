@@ -99,6 +99,11 @@ profile_block_start
 ./datastore/manage.py rewrite_quality_data latest
 profile_block_stop "REWRITE_QUALITY_DATA"
 
+echo_stamp "Refresh grants analysis view"
+profile_block_start
+./datastore/manage.py refresh_grants_analysis_view
+profile_block_stop "REFRESH_GRANTS_ANALYSIS_VIEW"
+
 ./datastore/manage.py set_status --what datastore --status IDLE
 
 ##
