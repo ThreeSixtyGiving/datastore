@@ -43,14 +43,12 @@
         </thead>
         <tbody>
           <tr>
-            {% with latest_current.grant_set.all.count as latest_count %}
-            {% with latest_previous.grant_set.all.count as prev_count %}
             <td>Current Latest</td>
             <td>{{latest_current.updated|date:"r"}}</td>
-            <td>{{latest_count|intcomma}}
-              {% if latest_count > prev_count %}
+            <td>{{latest_current_grant_count|intcomma}}
+              {% if latest_current_grant_count > latest_previous_grant_count %}
               <span class="text-success">&#9650;</span>
-              {% elif latest_count < prev_count %}
+              {% elif latest_current_grant_count < latest_previous_grant_count %}
               <span class="text-danger">&#9660;</span>
               {% endif %}
             </td>
@@ -69,7 +67,7 @@
           <tr>
             <td>Previous Latest</td>
             <td>{{latest_previous.updated|date:"r"}}</td>
-            <td>{{prev_count|intcomma}}</td>
+            <td>{{latest_previous_grant_count|intcomma}}</td>
             <td>{{latest_previous.sourcefile_set.all.count|intcomma}}</td>
             <td>
               {% if not latest_previous %}
@@ -80,13 +78,10 @@
             </td>
           </tr>
 
-          {% endwith %}
-          {% endwith %}
-
           <tr>
             <td>Datagetter</td>
             <td>{{last_datagetter_run.datetime|date:"r"}}</td>
-            <td>{{last_datagetter_run.grant_set.all.count|intcomma}}</td>
+            <td>{{datagetter_grant_count|intcomma}}</td>
             <td>{{last_datagetter_run.sourcefile_set.all.count|intcomma}}</td>
             <td>
               <a href="{% url "ui:explore-datagetter" %}?getter_run={{last_datagetter_run.id}}">Explore data</a>,

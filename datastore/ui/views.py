@@ -3,6 +3,7 @@ import os
 import subprocess
 
 from django.conf import settings
+from django.core.cache import caches
 from django.db.models import Q
 from django.views.generic import TemplateView
 
@@ -86,12 +87,20 @@ class ExploreLatestView(TemplateView):
 
 class StatusView(TemplateView):
     template_name = "status.html"
+    cache = caches["overview"]
 
     @staticmethod
     def git_revision():
         return subprocess.check_output(
             ["git show --format=format:%h  --no-patch"], shell=True
         ).decode()
+
+    def cached_grant_count(self, cache_key, related_manager):
+        count = self.cache.get(cache_key)
+        if count is None:
+            count = related_manager.count()
+            self.cache.set(cache_key, count, timeout=None)
+        return count
 
     def get_context_data(self, *args, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -101,9 +110,19 @@ class StatusView(TemplateView):
         context["total_grants"] = db.Grant.estimated_total()
         context["total_datagetter_runs"] = db.GetterRun.objects.count()
 
+        if context["last_datagetter_run"]:
+            context["datagetter_grant_count"] = self.cached_grant_count(
+                "status_grant_count_getterrun_%s" % context["last_datagetter_run"].pk,
+                context["last_datagetter_run"].grant_set,
+            )
+
         # May not be generated yet
         try:
             context["latest_current"] = db.Latest.objects.get(series=db.Latest.CURRENT)
+            context["latest_current_grant_count"] = self.cached_grant_count(
+                "status_grant_count_latest_%s" % context["latest_current"].pk,
+                context["latest_current"].grant_set,
+            )
         except db.Latest.DoesNotExist:
             pass
 
@@ -111,6 +130,10 @@ class StatusView(TemplateView):
         try:
             context["latest_previous"] = db.Latest.objects.get(
                 series=db.Latest.PREVIOUS
+            )
+            context["latest_previous_grant_count"] = self.cached_grant_count(
+                "status_grant_count_latest_%s" % context["latest_previous"].pk,
+                context["latest_previous"].grant_set,
             )
         except db.Latest.DoesNotExist:
             pass
