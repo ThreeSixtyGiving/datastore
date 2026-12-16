@@ -34,50 +34,44 @@ class TestAdditionalDataNSPL(TestCase):
                 self.assertEqual(
                     nspl_object[0].data,
                     {
-                        "ccg": "E38000230",
-                        "ced": "E58000298",
-                        "cty": "E10000008",
-                        "eer": "E15000009",
-                        "imd": 10643,
-                        "lat": 51.013971,
-                        "pcd": "EX364AJ",
-                        "pct": "E16000145",
-                        "pfa": "E23000035",
-                        "rgn": "E12000009",
-                        "stp": "E54000037",
-                        "ctry": "E92000001",
+                        "lat": 51.013966,
                         "hash": "406d4d87706c78d0cb4018521c82d56b",
-                        "laua": "E07000043",
-                        "lep1": "E37000016",
-                        "lep2": None,
-                        "long": -3.834169,
-                        "nuts": "E05012435",
-                        "oa11": "E00101959",
-                        "park": None,
-                        "pcd2": "EX36 4AJ",
+                        "long": -3.834188,
+                        "pcd7": "EX364AJ",
+                        "pcd8": "EX36 4AJ",
                         "pcds": "EX36 4AJ",
-                        "pcon": "E14000838",
-                        "ttwa": "E30000162",
-                        "ward": "E05012435",
-                        "wz11": "E33049068",
-                        "bua11": "E34002433",
-                        "nhser": "E40000006",
-                        "oac11": "8A1",
-                        "calncv": "E56000014",
                         "dointr": "1980-01-01 00:00:00",
                         "doterm": None,
-                        "hlthau": "E18000010",
-                        "lsoa11": "E01020135",
-                        "msoa11": "E02004187",
-                        "teclec": "E24000032",
-                        "buasd11": "E35999999",
-                        "ru11ind": "D2",
-                        "location": {"lat": 51.013971, "lon": -3.834169},
-                        "oseast1m": 271433,
-                        "osgrdind": 1,
-                        "osnrth1m": 125445,
-                        "usertype": 0,
-                    },
+                        "east1m": 271433,
+                        "oa21cd": "E00101959",
+                        "wd26cd": "E05012435",
+                        "wz11cd": "E33049068",
+                        "bua24cd": "E63013275",
+                        "ced25cd": "E58000298",
+                        "cty26cd": "E10000008",
+                        "gridind": 1,
+                        "icb26cd": "E54000037",
+                        "itl25cd": "E07000043",
+                        "lad26cd": "E07000043",
+                        "north1m": 125445,
+                        "pfa23cd": "E23000035",
+                        "rgn26cd": "E12000009",
+                        "ctry26cd": "E92000001",
+                        "imd25ind": 10187,
+                        "lep21cd1": "E37000016",
+                        "lep21cd2": None,
+                        "location": {"lat": 51.013966, "lon": -3.834188},
+                        "lsoa21cd": "E01020135",
+                        "msoa21cd": "E02004187",
+                        "oac21ind": "7b2",
+                        "pcon24cd": "E14001387",
+                        "ruc21ind": "RLF1",
+                        "ttwa15cd": "E30000162",
+                        "nhser24cd": "E40000006",
+                        "npark16cd": "E65000001",
+                        "sicbl26cd": "E38000230",
+                        "usrtypind": 0
+                    }
                 )
 
     def test_import_nspl_without_data(self):
@@ -122,7 +116,7 @@ class TestAdditionalDataNSPL(TestCase):
         with open(TEST_FILES_DIR.joinpath("nspl_postcode.json")) as infile:
             json_object = json.load(infile)
             for record in json_object:
-                postcode = "".join(record["pcd"].split()).upper()
+                postcode = "".join(record["pcd7"].split()).upper()
                 NSPL.objects.create(postcode=postcode, data=record)
 
     def test_save_mock_data(self):
@@ -180,7 +174,7 @@ class TestAdditionalDataNSPL(TestCase):
                     NSPL.objects.get(postcode=self.EXITING_POSTCODE).data,
                 )
                 self.assertEqual(
-                    additional_data["recipientOrganizationLocation"]["cty"], "E10000008"
+                    additional_data["recipientOrganizationLocation"]["cty26cd"], "E10000008"
                 )
                 self.assertEqual(
                     additional_data["recipientOrganizationLocation"]["cty_name"],

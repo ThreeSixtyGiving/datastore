@@ -18,12 +18,22 @@ class NSPLSource(object):
     """Imports NSPL (National Statistics Postcode Lookup) data and
     outputs 'recipientOrganization' location data into additional_data"""
 
-    # Current url is August 2023 data based on 2021 Cencus, taken from:
-    #  https://geoportal.statistics.gov.uk/datasets/national-statistics-postcode-lookup-2021-census-august-2023/about
-    # To find the latest when it updates, have a look on the gov statistics geoportal:
-    #  Search for the most recent "National Statistics Postcode Lookup 2021 Cencus"
-    #  https://geoportal.statistics.gov.uk/search?collection=Dataset&q=National%20Statistics%20Postcode%20Lookup%20-%202021%20Census&sort=-modified&source=office%20for%20national%20statistics&tags=national%20statistics%20postcode%20lookup%2C2021_cencus&type=csv%20collection
-    NSPL_URL = "https://www.arcgis.com/sharing/rest/content/items/204e40244d4d4903ba1861d492f47d29/data"
+    # Current URL is August 2026 data based on the 2021 Census, taken from:
+    #  https://geoportal.statistics.gov.uk/datasets/9d8364ebae8b4439aa66cda440e54fc8/about
+    #
+    # To search for an updated version use the ONS Geoportal:
+    #  https://geoportal.statistics.gov.uk/search?q=national%20statistics%20postcode%20lookup&sort=Date%20Updated%7Cmodified%7Cdesc&type=CSV%2520Collection
+    #
+    # When updating this URL the field names may change and the tests and test files (nspl_with_*.zip)
+    # should be updated.
+    NSPL_URL = "https://www.arcgis.com/sharing/rest/content/items/9d8364ebae8b4439aa66cda440e54fc8/data"
+
+    # The field names in NSPL can change.
+    NSPL_FIELD_NAME_MAPPINGS = {
+        ""
+    }
+
+ 
     ADDITIONAL_DATA_KEY = "recipientOrganizationLocation"
     LICENCE = (
         "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
@@ -88,11 +98,11 @@ class NSPLSource(object):
 
                     # integer fields
                     for field in [
-                        "oseast1m",
-                        "osnrth1m",
-                        "usertype",
-                        "osgrdind",
-                        "imd",
+                        "east1m",
+                        "north1m",
+                        "usrtypind",
+                        "gridind",
+                        "imd25ind",
                     ]:
                         if record[field]:
                             record[field] = int(record[field])
@@ -114,9 +124,9 @@ class NSPLSource(object):
 
         for record in data:
             nspl_postcode = (
-                record["pcd"]
-                if record["pcd"]
-                else record["pcd2"] if record["pcd2"] else record["pcds"]
+                record["pcd7"]
+                if record["pcd7"]
+                else record["pcd8"] if record["pcd8"] else record["pcds"]
             )
             postcode = "".join(nspl_postcode.split()).upper()
             bulk_save.append(NSPL(postcode=postcode, data=record))
@@ -157,12 +167,15 @@ class NSPLSource(object):
 
     def get_location_data_by_postcode(self, postcode):
         format_postcode = "".join(postcode.split()).upper()
+        print(f"get location data by postcode: postcode={postcode} formatted={format_postcode}")
+
         try:
             return self._nspl_cache[format_postcode]
         except KeyError:
             try:
                 nspl = NSPL.objects.get(postcode=format_postcode)
                 self._nspl_cache[format_postcode] = nspl.data
+                print(nspl.data)
                 return nspl.data
             except NSPL.DoesNotExist:
                 self._nspl_cache[format_postcode] = None
