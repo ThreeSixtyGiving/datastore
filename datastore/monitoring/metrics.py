@@ -200,7 +200,9 @@ def funder_metrics(funder: Funder) -> FunderMetrics:
 
 def registry_funder_fields(funder: Funder) -> dict:
     """Returns the registry funder profile fields for a given funder"""
-    registry_funder = RegistryFunder.objects.filter(org_id=funder.org_id).first()
+    registry_funder = RegistryFunder.objects.filter(
+        org_id__in=[funder.org_id, *funder.non_primary_org_ids]
+    ).first()
     data = registry_funder.data if registry_funder else {}
 
     return dict(
