@@ -28,6 +28,7 @@ else
   DOWNLOAD_DIR=~/latest_datagetter/
   GRANTNAV_DATA_DIR=~/grantnav_data/
   GRANTNAV_DATA_PACKAGE_DOWNLOAD_DIR=/var/www/grantnav_packages/
+  BULK_DATA_EXPORT_DIR=/var/www/datastore/bulk_data_export/
   DATAGETTER_THREADS=16
   export DJANGO_SETTINGS_MODULE=settings.settings_examlple
   DATASTORE=~/datastore/
@@ -176,3 +177,21 @@ echo_stamp "Create monitoring snapshot"
 
 ./datastore/manage.py set_status --what monitoring_snapshot --status READY
 profile_block_stop "CREATE_MONITORING_SNAPSHOT"
+
+
+##
+## Generate and zip bulk data export files.
+##
+profile_block_start
+echo_stamp "Generate bulk data export"
+./datastore/manage.py set_status --what bulk_data_export --status IN_PROGRESS
+
+./datastore/manage.py generate_bulk_data_export --output-dir $BULK_DATA_EXPORT_DIR || true
+
+for file in $BULK_DATA_EXPORT_DIR/*.csv $BULK_DATA_EXPORT_DIR/*.jsonl; do
+  zip -j "${file}.zip" "$file"
+  rm "$file"
+done
+
+./datastore/manage.py set_status --what bulk_data_export --status READY
+profile_block_stop "GENERATE_BULK_DATA_EXPORT"
