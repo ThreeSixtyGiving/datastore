@@ -23,6 +23,10 @@ if [ "${1:-}" != "" ]; then
     curl -sSf "https://raw.githubusercontent.com/ThreeSixtyGiving/standard/${STANDARD_VERSION}/schema/360-giving-schema.json" \
         -o "${JSONSCHEMA_FILE}.tmp"
     mv "${JSONSCHEMA_FILE}.tmp" "${JSONSCHEMA_FILE}"
-    "${CONVERT[@]}" "${JSONSCHEMA_FILE}" > "360-giving-schema-${STANDARD_VERSION}-openapi.json"
+    # Adapt local $defs references for the converter without changing the published JSON Schema.
+    CONVERTER_INPUT=$(mktemp ./grant-schema.tmp.XXXXXX)
+    trap 'rm -f "$CONVERTER_INPUT"' EXIT
+    python3 ../api/org/prepare_grant_schema.py < "$JSONSCHEMA_FILE" > "$CONVERTER_INPUT"
+    "${CONVERT[@]}" "$CONVERTER_INPUT" > "360-giving-schema-${STANDARD_VERSION}-openapi.json"
     echo "Update TSG_OPENAPI_SCHEMA_STATICFILE in settings.py to point at version ${STANDARD_VERSION}."
 fi

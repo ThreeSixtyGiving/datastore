@@ -237,7 +237,9 @@ cd datastore/static/
 ./update_schemas.sh 1.4      # also fetches & refreshes the 360G grant schema at version 1.4
 ```
 
-It uses `npx` to run the `@openapi-contrib/json-schema-to-openapi-schema` CLI, so no global install is needed. When fetching a new 360G schema version, also update the `TSG_OPENAPI_SCHEMA_STATICFILE` setting in `settings.py` to point at the new version.
+It uses `npx` to run the `@openapi-contrib/json-schema-to-openapi-schema` CLI, so no global install is needed. For grant schemas that use `$defs` (e.g. 1.4.3), the script uses Python 3 to adapt local references in a temporary copy for the draft-04 converter. The downloaded JSON Schema stays unchanged.
+
+When fetching a new 360G schema version, also update the `TSG_OPENAPI_SCHEMA_STATICFILE` setting in `settings.py` to point at the new version.
 
 ## Design
 
